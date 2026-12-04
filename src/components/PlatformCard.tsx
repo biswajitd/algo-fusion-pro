@@ -1,7 +1,14 @@
 import { Card } from "./ui/card";
 import { Button } from "./ui/button";
-import { Download, ArrowRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Download, ArrowRight, FileText } from "lucide-react";
+import { toast } from "sonner";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "./ui/dialog";
 
 interface PlatformCardProps {
   name: string;
@@ -11,6 +18,8 @@ interface PlatformCardProps {
   size: string;
   link: string;
   downloadLink: string;
+  appDownloadLink: string;
+  appDescription: string;
   limitations?: string;
 }
 
@@ -22,8 +31,12 @@ const PlatformCard = ({
   size,
   link,
   downloadLink,
+  appDownloadLink,
+  appDescription,
   limitations,
 }: PlatformCardProps) => {
+  const descriptionBlocks = appDescription.split(/\n\s*\n/);
+
   return (
     <Card className="bg-gradient-card border-border hover:border-primary transition-all duration-300 hover:shadow-glow p-8">
       <div className="flex items-center justify-between mb-6">
@@ -55,20 +68,97 @@ const PlatformCard = ({
         </div>
       )}
 
-      <div className="flex flex-col sm:flex-row gap-3 mb-4">
-        <a href={downloadLink} target="_blank" rel="noopener noreferrer" className="flex-1">
-          <Button variant="hero" className="w-full group">
-            <Download className="w-4 h-4" />
-            Download Trial
-            <span className="text-xs">({size})</span>
+      <div className="grid gap-3 mb-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-3">
+          <Button
+            asChild
+            variant="hero"
+            className="h-auto min-h-11 w-full justify-center whitespace-normal px-3 py-2 text-center leading-tight"
+          >
+            <a href={downloadLink} target="_blank" rel="noopener noreferrer">
+              <Download className="h-4 w-4 shrink-0" />
+              <span>Download Trial</span>
+              <span className="text-xs">({size})</span>
+            </a>
           </Button>
-        </a>
-        <a href="/Installation Guide.pdf" target="_blank" rel="noopener noreferrer" className="flex-1">
-          <Button variant="outline" className="w-full group">
-            Installation Guide
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          <Button
+            asChild
+            variant="cta"
+            className="h-auto min-h-11 w-full justify-center whitespace-normal px-3 py-2 text-center leading-tight"
+          >
+            <a
+              href={appDownloadLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() =>
+                toast.success("Download started", {
+                  description: `Your ${name} app download is starting.`,
+                })
+              }
+            >
+              <Download className="h-4 w-4 shrink-0" />
+              Download APP
+            </a>
           </Button>
-        </a>
+        </div>
+
+        <div className="flex flex-col gap-3">
+          <Button
+            asChild
+            variant="outline"
+            className="h-auto min-h-11 w-full justify-center whitespace-normal px-3 py-2 text-center leading-tight group"
+          >
+            <a href="/Installation Guide.pdf" target="_blank" rel="noopener noreferrer">
+              Installation Guide
+              <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
+            </a>
+          </Button>
+
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button
+                variant="outline"
+                className="h-auto min-h-11 w-full justify-center whitespace-normal px-3 py-2 text-center leading-tight"
+              >
+                <FileText className="h-4 w-4 shrink-0" />
+                Description
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-h-[85vh] overflow-hidden sm:max-w-2xl">
+              <DialogHeader className="shrink-0 pr-8">
+                <DialogTitle>{name} app description</DialogTitle>
+              </DialogHeader>
+              <div className="min-h-0 space-y-5 overflow-y-auto pr-2 text-sm leading-6 text-muted-foreground">
+                {descriptionBlocks.map((block, index) => {
+                  const lines = block.split("\n");
+                  const heading = lines[0];
+                  const contentLines = lines.slice(1);
+                  const isSectionHeading = ["WHAT YOU CAN DO", "HOW YOU CONNECT", "GOOD TO KNOW"].includes(heading);
+                  const bulletLines = contentLines.filter((line) => line.startsWith("• "));
+                  const paragraphLines = contentLines.filter((line) => !line.startsWith("• "));
+
+                  return (
+                    <section key={`${heading}-${index}`} className="space-y-2">
+                      {isSectionHeading ? (
+                        <h3 className="font-semibold text-foreground">{heading}</h3>
+                      ) : null}
+                      {(!isSectionHeading && contentLines.length === 0) || paragraphLines.length > 0 ? (
+                        <p>{!isSectionHeading && contentLines.length === 0 ? heading : paragraphLines.join(" ")}</p>
+                      ) : null}
+                      {bulletLines.length > 0 ? (
+                        <ul className="list-disc space-y-2 pl-5">
+                          {bulletLines.map((line) => (
+                            <li key={line}>{line.slice(2)}</li>
+                          ))}
+                        </ul>
+                      ) : null}
+                    </section>
+                  );
+                })}
+              </div>
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
 
       <p className="text-xs text-muted-foreground text-center">
