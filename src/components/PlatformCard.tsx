@@ -124,11 +124,11 @@ const PlatformCard = ({
                 Description
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-h-[85vh] overflow-hidden sm:max-w-2xl">
+            <DialogContent className="flex max-h-[85vh] flex-col overflow-hidden sm:max-w-2xl">
               <DialogHeader className="shrink-0 pr-8">
                 <DialogTitle>{name} app description</DialogTitle>
               </DialogHeader>
-              <div className="min-h-0 space-y-5 overflow-y-auto pr-2 text-sm leading-6 text-muted-foreground">
+              <div className="min-h-0 flex-1 space-y-5 overflow-y-auto pr-2 text-sm leading-6 text-muted-foreground">
                 {descriptionBlocks.map((block, index) => {
                   const lines = block.split("\n");
                   const heading = lines[0];
