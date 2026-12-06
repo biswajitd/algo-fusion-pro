@@ -335,8 +335,6 @@ const UtilityCardActions = ({
 );
 
 const aiTutorFeatures = [
-  const [activeDescription, setActiveDescription] = useState<{ title: string; content: string } | null>(null);
-
   "Universal subject mastery — math, science, humanities, coding and beyond",
   "Multi-format input: type a question or upload PDF, DOCX, TXT or images",
   "Snap a photo of any textbook page and get instant, accurate solutions",
@@ -636,6 +634,8 @@ const inkforgeFeatures = [
 ];
 
 const SoftwareUtilities = () => {
+  const [activeDescription, setActiveDescription] = useState<{ title: string; content: string } | null>(null);
+
   return (
     <div className="min-h-screen py-16">
       <div className="container mx-auto px-4">
