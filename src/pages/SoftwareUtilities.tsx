@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Link } from "react-router-dom";
 import { Download, ExternalLink, GraduationCap, Scale, Sparkles, Brain, Mic, Database, Music, Fingerprint, Mail, Wrench, Stethoscope, Languages, FileSpreadsheet, Presentation, CheckCircle2, Info, ArrowRight, FileText, ShoppingCart, Building2, ClipboardList, Globe, Atom, Clapperboard, Hotel, Smile, Image, Smartphone, PenTool, Laptop, BarChart3 } from "lucide-react";
 
@@ -122,7 +124,219 @@ const astroFeatures = [
   "Perfect for self-seekers wanting clarity on career peaks and life turning points",
 ];
 
+const mockAppDescriptions = {
+  engineering: `One app for the entrance exams that decide a decade: engineering, medicine, law, statistics and the science Olympiads. Each paper follows its own exam's pattern, duration and marking rules — including the negative marking and sectional structure that trip up first-time candidates.
+
+EXAMS COVERED
+• JEE Main and JEE Advanced
+• NEET (UG) and NEET PG
+• WBJEE and GATE
+• CLAT
+• ISI B.Stat
+• Physics, Chemistry and Mathematics Olympiads
+• English Grammar Efficiencies
+
+HOW A TEST RUNS
+• A fresh paper every attempt, assembled from hand-written and generated items in the exam's own style and difficulty band.
+• Live countdown at the real duration; auto-submit when it hits zero.
+• Physics, Chemistry and Mathematics items with worked explanations, so a wrong answer teaches the concept instead of just scoring a zero.
+• Instant scorecard on the real marking scheme, with accuracy and full review.
+• Subject-wise Practice sets for targeted revision before a full mock.
+
+WHO IT IS FOR
+Class 11–12 students and repeaters preparing for JEE or NEET, law aspirants working on CLAT speed, and Olympiad candidates who want timed practice rather than untimed problem sets.
+
+No account, no advertisements. Results stay on your device.
+
+Free trial on first install; a one-time device activation unlocks the full exam set.
+
+Not affiliated with NTA, IITs, AIIMS, NLSIU, ISI, IIT council or any Olympiad board. Practice material only.`,
+  banking: `Banking exams reward speed and accuracy under a clock, and that is what this app trains. Every attempt is a full-length paper built on the pattern, section structure, duration and marking scheme of the exam you pick — including negative marking wherever the real paper applies it.
+
+EXAMS COVERED
+• SBI PO — Preliminary
+• IBPS PO — Preliminary
+• IBPS Clerk — Preliminary and Main
+• RBI Grade B
+• NABARD Grade A / B — Phase I
+• English Grammar Efficiencies
+
+HOW A TEST RUNS
+• A fresh paper is built for every attempt, so there is no fixed set to memorise.
+• Live countdown in the exam's own timing; the paper submits itself at zero.
+• Reading-comprehension passages and DI/LR caselets stay attached to their questions, exactly as they appear in the real paper.
+• Instant scorecard on the real marking scheme, with accuracy and a question-by-question review that explains every answer.
+• Subject-wise Practice sets run on the same clock when you want to drill one area instead of sitting a full paper.
+• RBI Grade B papers from 2019, 2020, 2022 and 2023 sit alongside hand-written and auto-generated items.
+
+BUILT TO BE USED OFFLINE
+No account to create and no advertisements. Results and history stay on your device; activation is tied to the device.
+
+Free trial on first install; a one-time device activation unlocks the full exam set.
+
+Not affiliated with SBI, IBPS, RBI, NABARD or any examination body. All content is practice material, not an official question paper.`,
+  mba: `The most complete version of the mock-test engine: nine admissions exams, real past papers where they exist, and a test interface that behaves like the one you will actually sit in front of.
+
+EXAMS COVERED
+• CAT — real past-paper questions from 1998 to 2024, checked against official answer keys
+• GMAT Focus Edition — block-adaptive, with question difficulty responding to your accuracy and harder items weighing more in the scaled score
+• XAT, including real previous-year questions
+• MAT, SNAP and NMAT
+• Digital SAT, GRE and Enhanced ACT — drawn from a 200,000-question bank
+• English Grammar Efficiencies
+
+THE CAT-STYLE INTERFACE
+• Question palette with all five states — Answered, Not Answered, Not Visited, Marked for Review, Answered and Marked — colour-coded as CAT does it.
+• Save & Next, Mark for Review & Next, Clear Response, and the same five-line submit summary before you finish.
+• Sectional structure and timing, so you practise the clock discipline the exam demands, not just the questions.
+
+AFTER THE TEST
+• Scorecard on the real marking scheme with accuracy.
+• Attempt history: every mock, adaptive GMAT session and practice set is saved with its score, so you can see the trend rather than a single number.
+• Question-by-question review with explanations.
+
+No account, no advertisements. History stays on your device.
+
+Free trial measured in started tests; a one-time device activation unlocks unlimited attempts.
+
+Not affiliated with IIMs, GMAC, XLRI, NTU, NMIMS, College Board, ETS or ACT Education. Past-paper content is included for practice; trademarks belong to their owners.`,
+  government: `Government recruitment papers are long, sectional and unforgiving on time. This app reproduces that pressure: a full paper on the real pattern for the post you are targeting, with the same number of questions, the same sectional structure and the same negative marking.
+
+EXAMS COVERED
+• UPSC Civil Services (Prelims) — GS Paper I and CSAT Paper II
+• SSC CGL — Tier I and Tier II
+• NDA
+• CDS
+• RRB Group D
+• RRB NTPC — CBT-1 and CBT-2
+• English Grammar Efficiencies
+
+HOW A TEST RUNS
+• A new paper for every attempt — different questions each time.
+• Live countdown in the exam's own timing, with auto-submit at zero.
+• Passage-based sets (comprehension, DI, reasoning caselets) stay grouped with their shared context.
+• Instant result on the real marking scheme with accuracy, plus a full review that explains every question.
+• Subject-wise Practice sets on the same clock for focused revision.
+
+WHAT YOU GET OUT OF IT
+You see, attempt after attempt, where marks actually leak — a weak section, a slow question type, or negative marking eating a good score. The review screen turns that into something you can fix before the real paper.
+
+No account, no advertisements. Results and history stay on your device.
+
+Free trial on first install; a one-time device activation unlocks the full exam set.
+
+Not affiliated with UPSC, SSC, RRB, or the Ministry of Defence. Practice material only, not an official question paper.`,
+  certifications: `Professional certifications are failed on time management far more often than on knowledge. This app gives you the real thing: a full-length paper on the official pattern for the credential you are preparing for, with the actual question count, time limit and marking rules.
+
+EXAMS COVERED
+• CFA Level I and Level II
+• FRM Part I and Part II
+• PMP
+• AWS Certified Solutions Architect — Associate (SAA-C03) and Professional (SAP-C02 / SAP-C03)
+• Microsoft Azure Fundamentals (AZ-900) and Azure AI Fundamentals (AI-900)
+• (ISC)² CISSP
+• Scrum.org Professional Scrum Product Owner I (PSPO I)
+• English Grammar Efficiencies
+
+HOW A TEST RUNS
+• Each attempt assembles a new paper, so repeated practice never becomes memorisation of one fixed set.
+• Live countdown matched to the exam's duration; auto-submit when time expires.
+• Scenario and caselet groups stay with their stem, the way they are presented in the real exam.
+• Instant scorecard on the official marking scheme, with accuracy and a question-by-question review that explains the reasoning.
+• Subject-wise Practice sets for drilling a single domain.
+
+WHY IT IS DIFFERENT
+Questions are written to the style, depth and distractor pattern of each credential — not generic trivia. Explanations tell you why the wrong options are wrong, which is where most exam prep falls short.
+
+No account, no advertisements. History stays on your device.
+
+Free trial on first install; a one-time device activation unlocks the full exam set.
+
+Not affiliated with CFA Institute, GARP, PMI, Amazon Web Services, Microsoft, (ISC)² or Scrum.org. All trademarks belong to their owners.`,
+  destiny: `A full natal and life-cycle report, not a one-screen sun-sign reading. Enter the birth date, time and place, and the app computes a Western tropical natal chart alongside the Vedic Vimshottari dasha system and Western developmental transits, then writes the whole arc of a life into a printable PDF.
+
+WHAT THE REPORT CONTAINS
+• Core identity — Sun, Moon and Ascendant, elemental balance and modality.
+• Detailed placements — every planet by sign, house and house rulership, with the strength and the growth edge each one implies.
+• Major aspects between planets, with the orb and the angle named.
+• The birth star (nakshatra) and the dasha rhythm it sets.
+• A mahadasha-by-mahadasha life narrative, with antardasha sub-periods.
+• Life-stage chapters — childhood, adolescence, youth, middle age, mature age and old age — each weaving the ruling periods, the transits active in those years and the houses that govern them.
+• Themed life predictions for career, relationships, finance, health and home, with the dasha windows in which each is expected to matter.
+• Gemstone and remedial guidance drawn from the classical karaka and house-lord framework.
+• Vitality, health and longevity overview, and a closing guidance chapter.
+
+HOW IT IS BUILT
+• Place of birth resolved to latitude, longitude and timezone — online lookup with an offline fallback, so small towns work too.
+• Swiss Ephemeris planetary positions; sidereal and tropical zodiacs both used, each where the tradition calls for it.
+• Output as a formatted PDF and as plain text you can keep or share.
+• Report language selectable from 21 options — English, twelve Indian languages and eight international ones — with proper script shaping and right-to-left support, so Hindi, Bengali, Tamil, Urdu, Arabic, Chinese and Japanese all render correctly rather than as broken glyphs.
+
+PRIVACY
+Birth details are used to compute the chart on your device. Place lookup and translation use online services only when you use those features.
+
+For entertainment and personal reflection. Not medical, psychological, financial or legal advice, and no outcome is guaranteed.`,
+} as const;
+
+type AppDescriptionKey = keyof typeof mockAppDescriptions;
+
+interface UtilityCardActionsProps {
+  downloadLink: string;
+  appDownloadLink: string;
+  featureLink: string;
+  descriptionKey: AppDescriptionKey;
+  descriptionTitle: string;
+  onShowDescription: (title: string, content: string) => void;
+}
+
+const UtilityCardActions = ({
+  downloadLink,
+  appDownloadLink,
+  featureLink,
+  descriptionKey,
+  descriptionTitle,
+  onShowDescription,
+}: UtilityCardActionsProps) => (
+  <div className="grid gap-3 sm:grid-cols-2">
+    <div className="flex flex-col gap-3">
+      <Button asChild variant="hero" size="lg" className="w-full">
+        <a href={downloadLink} target="_blank" rel="noopener noreferrer">
+          <Download className="w-4 h-4" />
+          Download
+        </a>
+      </Button>
+      <Button asChild variant="cta" size="lg" className="w-full">
+        <a href={appDownloadLink} target="_blank" rel="noopener noreferrer">
+          <Download className="w-4 h-4" />
+          Download App
+        </a>
+      </Button>
+    </div>
+    <div className="flex flex-col gap-3">
+      <Button asChild variant="outline" size="lg" className="w-full group">
+        <a href={featureLink}>
+          <Info className="w-4 h-4" />
+          Learn more
+          <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+        </a>
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        size="lg"
+        className="w-full"
+        onClick={() => onShowDescription(descriptionTitle, mockAppDescriptions[descriptionKey])}
+      >
+        <FileText className="w-4 h-4" />
+        Description
+      </Button>
+    </div>
+  </div>
+);
+
 const aiTutorFeatures = [
+  const [activeDescription, setActiveDescription] = useState<{ title: string; content: string } | null>(null);
+
   "Universal subject mastery — math, science, humanities, coding and beyond",
   "Multi-format input: type a question or upload PDF, DOCX, TXT or images",
   "Snap a photo of any textbook page and get instant, accurate solutions",
@@ -463,26 +677,14 @@ const SoftwareUtilities = () => {
               ))}
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3">
-              <a
-                href="https://drive.google.com/file/d/1Ewi0khwyG3x9rK8lLHIPCQRwnpyLE--N/view?usp=drive_link"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1"
-              >
-                <Button variant="hero" size="lg" className="w-full">
-                  <Download className="w-4 h-4" />
-                  Download
-                </Button>
-              </a>
-              <a href="#mock-test-eng-med-law-features" className="flex-1">
-                <Button variant="outline" size="lg" className="w-full group">
-                  <Info className="w-4 h-4" />
-                  Learn more
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </Button>
-              </a>
-            </div>
+            <UtilityCardActions
+              downloadLink="https://drive.google.com/file/d/1Ewi0khwyG3x9rK8lLHIPCQRwnpyLE--N/view?usp=drive_link"
+              appDownloadLink="https://drive.google.com/file/d/19w5VKPn3XSvNtKNI1Wx1m7T2BW7_gGmc/view?usp=drive_link"
+              featureLink="#mock-test-eng-med-law-features"
+              descriptionKey="engineering"
+              descriptionTitle="Mock Test for Engineering"
+              onShowDescription={(title, content) => setActiveDescription({ title, content })}
+            />
             <p className="text-xs text-muted-foreground text-center mt-3">
               JEE • NEET • CLAT • ISI • Free download
             </p>
@@ -515,26 +717,14 @@ const SoftwareUtilities = () => {
               ))}
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3">
-              <a
-                href="https://drive.google.com/file/d/19t90DsH-agblpvzeZ2LnDup4obBM5u6o/view?usp=drive_link"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1"
-              >
-                <Button variant="hero" size="lg" className="w-full">
-                  <Download className="w-4 h-4" />
-                  Download
-                </Button>
-              </a>
-              <a href="#mock-test-banking-features" className="flex-1">
-                <Button variant="outline" size="lg" className="w-full group">
-                  <Info className="w-4 h-4" />
-                  Learn more
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </Button>
-              </a>
-            </div>
+            <UtilityCardActions
+              downloadLink="https://drive.google.com/file/d/19t90DsH-agblpvzeZ2LnDup4obBM5u6o/view?usp=drive_link"
+              appDownloadLink="https://drive.google.com/file/d/1U7JkagSLwSkQGgdM7cWRgg31GTQ0w26H/view?usp=drive_link"
+              featureLink="#mock-test-banking-features"
+              descriptionKey="banking"
+              descriptionTitle="Mock Test for Banking"
+              onShowDescription={(title, content) => setActiveDescription({ title, content })}
+            />
             <p className="text-xs text-muted-foreground text-center mt-3">
               IBPS • SBI • RBI • Free download
             </p>
@@ -567,26 +757,14 @@ const SoftwareUtilities = () => {
               ))}
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3">
-              <a
-                href="https://drive.google.com/file/d/1yWCRxn6P6A4LDvgx1LRgrSYYSuilwhn-/view?usp=drive_link"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1"
-              >
-                <Button variant="hero" size="lg" className="w-full">
-                  <Download className="w-4 h-4" />
-                  Download
-                </Button>
-              </a>
-              <a href="#mock-test-mba-features" className="flex-1">
-                <Button variant="outline" size="lg" className="w-full group">
-                  <Info className="w-4 h-4" />
-                  Learn more
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </Button>
-              </a>
-            </div>
+            <UtilityCardActions
+              downloadLink="https://drive.google.com/file/d/1yWCRxn6P6A4LDvgx1LRgrSYYSuilwhn-/view?usp=drive_link"
+              appDownloadLink="https://drive.google.com/file/d/1vNiOIdtrAVd-TH8C7H9fG0vvhEAawigm/view?usp=drive_link"
+              featureLink="#mock-test-mba-features"
+              descriptionKey="mba"
+              descriptionTitle="Mock Test for MBA"
+              onShowDescription={(title, content) => setActiveDescription({ title, content })}
+            />
             <p className="text-xs text-muted-foreground text-center mt-3">
               CAT • XAT • GMAT • Free download
             </p>
@@ -619,26 +797,14 @@ const SoftwareUtilities = () => {
               ))}
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3">
-              <a
-                href="https://drive.google.com/file/d/1tbVUR2b1qwxvRNR_HWTt__rD_DD0tCQu/view?usp=drive_link"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1"
-              >
-                <Button variant="hero" size="lg" className="w-full">
-                  <Download className="w-4 h-4" />
-                  Download
-                </Button>
-              </a>
-              <a href="#mock-test-govt-features" className="flex-1">
-                <Button variant="outline" size="lg" className="w-full group">
-                  <Info className="w-4 h-4" />
-                  Learn more
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </Button>
-              </a>
-            </div>
+            <UtilityCardActions
+              downloadLink="https://drive.google.com/file/d/1tbVUR2b1qwxvRNR_HWTt__rD_DD0tCQu/view?usp=drive_link"
+              appDownloadLink="https://drive.google.com/file/d/1f9MpUphPxoeSjW15G9aLozvSQTFZYB4F/view?usp=drive_link"
+              featureLink="#mock-test-govt-features"
+              descriptionKey="government"
+              descriptionTitle="Mock Test for Government Exams"
+              onShowDescription={(title, content) => setActiveDescription({ title, content })}
+            />
             <p className="text-xs text-muted-foreground text-center mt-3">
               SSC • Railway • Defence • PSC
             </p>
@@ -671,26 +837,14 @@ const SoftwareUtilities = () => {
               ))}
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3">
-              <a
-                href="https://drive.google.com/file/d/12CxhmtEU5XEaD2OEUhqVNgpZj8PV8s_J/view?usp=drive_link"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1"
-              >
-                <Button variant="hero" size="lg" className="w-full">
-                  <Download className="w-4 h-4" />
-                  Download
-                </Button>
-              </a>
-              <a href="#mock-test-cert-features" className="flex-1">
-                <Button variant="outline" size="lg" className="w-full group">
-                  <Info className="w-4 h-4" />
-                  Learn more
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </Button>
-              </a>
-            </div>
+            <UtilityCardActions
+              downloadLink="https://drive.google.com/file/d/12CxhmtEU5XEaD2OEUhqVNgpZj8PV8s_J/view?usp=drive_link"
+              appDownloadLink="https://drive.google.com/file/d/1N1wWXQwAYXYrVAiipKboTvyKm2OJsmdG/view?usp=drive_link"
+              featureLink="#mock-test-cert-features"
+              descriptionKey="certifications"
+              descriptionTitle="Mock Test for Different Certifications"
+              onShowDescription={(title, content) => setActiveDescription({ title, content })}
+            />
             <p className="text-xs text-muted-foreground text-center mt-3">
               CFA • CS • CA • IT certifications • Free download
             </p>
@@ -776,26 +930,14 @@ const SoftwareUtilities = () => {
               ))}
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3">
-              <a
-                href="https://drive.google.com/file/d/1FXjeTvQC_cQxgHYRj76-LLENDJPHLLBE/view?usp=drive_link"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1"
-              >
-                <Button variant="hero" size="lg" className="w-full">
-                  <Download className="w-4 h-4" />
-                  Download
-                </Button>
-              </a>
-              <a href="#astro-features" className="flex-1">
-                <Button variant="outline" size="lg" className="w-full group">
-                  <Info className="w-4 h-4" />
-                  Learn more
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </Button>
-              </a>
-            </div>
+            <UtilityCardActions
+              downloadLink="https://drive.google.com/file/d/1FXjeTvQC_cQxgHYRj76-LLENDJPHLLBE/view?usp=drive_link"
+              appDownloadLink="https://drive.google.com/file/d/1tZTp1m_gKQmnTAhbY4e_r0XHah32bAMp/view?usp=drive_link"
+              featureLink="#astro-features"
+              descriptionKey="destiny"
+              descriptionTitle="Decode Your Destiny"
+              onShowDescription={(title, content) => setActiveDescription({ title, content })}
+            />
             <p className="text-xs text-muted-foreground text-center mt-3">
               Swiss Ephemeris precision • 48-page PDF • Professional & personal use
             </p>
@@ -2189,6 +2331,21 @@ const SoftwareUtilities = () => {
           </Card>
         </div>
 
+        <Dialog
+          open={activeDescription !== null}
+          onOpenChange={(open) => {
+            if (!open) setActiveDescription(null);
+          }}
+        >
+          <DialogContent className="flex max-h-[85vh] flex-col overflow-hidden sm:max-w-2xl">
+            <DialogHeader className="shrink-0 pr-8">
+              <DialogTitle>{activeDescription?.title} — app description</DialogTitle>
+            </DialogHeader>
+            <div className="min-h-0 flex-1 overflow-y-auto whitespace-pre-line pr-2 text-sm leading-6 text-muted-foreground">
+              {activeDescription?.content}
+            </div>
+          </DialogContent>
+        </Dialog>
 
         <div className="max-w-4xl mx-auto mt-12 text-center">
           <p className="text-base md:text-lg font-medium text-foreground bg-muted/50 rounded-xl py-4 px-6 border border-border">
